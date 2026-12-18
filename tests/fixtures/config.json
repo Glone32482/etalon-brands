@@ -1,0 +1,14 @@
+{
+  "main": {"title": "Головне.ua", "short": "Головне", "admin": "Головний", "tz": "Головне.юа", "guess": "головн"},
+  "sources": [
+    {"role": "s1", "title": "Агрегатор", "admin": "Агрегатор", "guess": "^е?агрегатор"},
+    {"role": "s2", "title": "МБ", "admin": "МБ", "guess": "^мб$|дешевих|дешевых"},
+    {"role": "s3", "title": "Листок", "admin": "Листок", "guess": "листок"},
+    {"role": "s4", "title": "Здравиця", "admin": "Здравиця Плюс", "guess": "здрави", "cols": ["Бренд Здравиця Плюс"]},
+    {"role": "s5", "title": "АСР", "admin": "АСР", "guess": "^аср$|сонячного ранку"}
+  ],
+  "ignore": "парсер",
+  "etalonUrl": "https://admin.example/store/",
+  "storage": "test-etalon",
+  "legacyStatus": "old"
+}

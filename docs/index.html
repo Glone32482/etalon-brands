@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бренди еталонних аптек</title>
+<style>
+@font-face{font-family:Commissioner;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/commissioner-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Commissioner;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/commissioner-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box;margin:0;padding:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #0f7b5f;outline-offset:2px}
+:root{--g:#0f7b5f;--line:#d5dfdb;--soft:#eef2f0;--mut:#6b7f7a;--ink:#1b2b28;--bg:#f3f6f5;--side:252px}
+.st-ok{--c:#15803d;--cb:#dcf3e4}.st-partner{--c:#c0262d;--cb:#fde4e4}.st-etalon{--c:#b54708;--cb:#fdebd6}.st-manual{--c:#6941c6;--cb:#ece6fb}
+body{font:14px/1.45 Commissioner,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+kbd{font:600 11px Commissioner,sans-serif;border:1px solid currentColor;border-radius:4px;padding:0 5px;opacity:.7}
+code{font:600 12px ui-monospace,Menlo,monospace;background:#eef3f1;border-radius:4px;padding:1px 5px;color:#0b5c47}
+.btn{border:1px solid var(--g);background:var(--g);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;white-space:nowrap}
+.btn.ghost{background:#fff;color:var(--g)}
+.btn.quiet{border-color:var(--line);background:#fff;color:var(--ink);font-weight:500}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn.lg{padding:11px 20px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:default}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--cb);color:var(--c);white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+input[type=search],select.in,input.in{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff}
+.help{font-size:12px;color:var(--mut)}
+a.elink{color:var(--g);font-weight:600;text-decoration:none;white-space:nowrap}a.elink:hover{text-decoration:underline}
+a.elink:visited{color:#5b6b67}
+.toast{position:fixed;bottom:22px;left:calc(50% + var(--side) / 2);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:80vw}
+
+/* бічна панель */
+.side{position:fixed;left:0;top:0;bottom:0;width:var(--side);background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:30}
+.side .brand{padding:18px 20px 16px;font-weight:800;font-size:16px;letter-spacing:-.01em;line-height:1.25;border-bottom:1px solid var(--soft)}
+.side .brand span{color:var(--g);display:block}
+.side nav{padding:12px 10px;display:grid;gap:4px}
+.side nav button{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;text-align:left;border:0;background:none;padding:10px;border-radius:10px}
+.side nav button:hover{background:#f3f7f5}
+.side nav button[aria-current=true]{background:#e3f2ec}
+.side nav .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#eef2f0;color:#4d625d}
+.side nav button[aria-current=true] .num{background:var(--g);color:#fff}
+.side nav .num.ok{background:#dcf3e4;color:#15803d}
+.side nav b{display:block;font-size:14px}
+.side nav small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.side .sbar{height:5px;background:#e1e9e6;border-radius:3px;overflow:hidden;margin-top:6px}
+.side .sbar i{display:block;height:100%;background:var(--g)}
+.side .sfoot{margin-top:auto;padding:12px 10px 16px;border-top:1px solid var(--soft);display:grid;gap:2px}
+.side .sfoot .file{font-size:12px;color:var(--mut);padding:4px 10px 8px;word-break:break-word}
+.side .sfoot button,.side .sfoot label{border:0;background:none;text-align:left;padding:7px 10px;border-radius:6px;font-size:13px;color:#4d625d;cursor:pointer}
+.side .sfoot button:hover,.side .sfoot label:hover{background:#f3f7f5}
+.main{margin-left:var(--side);min-height:100vh}
+@media(max-width:900px){:root{--side:0px}.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.side nav{display:flex}.side .sfoot{display:none}}
+
+/* сторінка формування */
+.page{padding:28px 36px 60px;max-width:1240px}
+.page h1{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-bottom:8px}
+.page .lead{color:#4d625d;max-width:78ch;margin-bottom:20px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.panel h3{font-size:14px;margin-bottom:10px}
+.howto{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;margin-bottom:20px}
+@media(max-width:1100px){.howto{grid-template-columns:1fr}}
+.howto ol{padding-left:20px;display:grid;gap:8px;font-size:13px}
+.howto ol li::marker{font-weight:700;color:var(--g)}
+table.cols{border-collapse:collapse;width:100%;font-size:13px}
+table.cols th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:4px 8px;border-bottom:1px solid var(--line)}
+table.cols td{padding:5px 8px;border-bottom:1px solid var(--soft)}
+table.cols td.y{color:#15803d;font-weight:700;text-align:center}table.cols td.n{color:#b7c4c0;text-align:center}
+.dropall{display:flex;gap:14px;align-items:center;border:2px dashed #b9cbc4;border-radius:14px;background:#fff;padding:14px 18px;cursor:pointer;margin-bottom:14px}
+.dropall.over{border-color:var(--g);background:#eef8f3}
+.dropall .ic{font-size:22px}
+.dropall b{display:block}
+.dropall span{font-size:13px;color:var(--mut)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+@media(max-width:1200px){.slots{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.slots{grid-template-columns:1fr}}
+.slot{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.slot.ok{border-color:#9fcdb9;box-shadow:inset 0 4px #15803d}
+.slot.bad{border-color:#f0b4ae;box-shadow:inset 0 4px #c0262d}
+.slot.warn{border-color:#f0d2a6;box-shadow:inset 0 4px #b54708}
+.slot .sh{display:flex;align-items:center;gap:8px}
+.slot .sh b{font-size:16px}
+.slot .tag{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:10px;background:#e3f2ec;color:#0b5c47}
+.slot .tag.opt{background:#eef0f2;color:#475467}
+.slot .sh .st{margin-left:auto;font-size:18px}
+.slot .sf{font-size:12px;color:#4d625d;display:grid;gap:2px}
+.slot .sf span b{color:var(--ink);font-weight:600}
+.sdrop{display:flex;align-items:center;gap:8px;border:1.5px dashed #b9cbc4;border-radius:10px;padding:12px;cursor:pointer;font-size:13px;color:var(--mut);min-height:52px}
+.sdrop.over{border-color:var(--g);background:#eef8f3}
+.sdrop.has{border-style:solid;border-color:#cfe3da;background:#f6fbf8;color:var(--ink)}
+.sdrop .fn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sdrop .fn small{color:var(--mut)}
+.sdrop button{border:0;background:none;color:var(--mut);font-size:18px;line-height:1}
+.slot ul{list-style:none;font-size:12px;display:grid;gap:3px}
+.slot li.e{color:#b42318}.slot li.w{color:#8a4a00}.slot li.i{color:#4d625d}.slot li.k{color:#15803d}
+.slot li select{margin-left:4px;border:1px solid var(--line);border-radius:5px;padding:1px 4px;font-size:12px;max-width:180px}
+.formbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:22px}
+.formbar .txt{flex:1;min-width:260px;font-size:13px;color:#4d625d}
+.formbar .txt b{color:var(--ink)}
+.formbar .txt.err b{color:#b42318}
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-bottom:16px}
+.flow .st{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;flex:1;min-width:180px}
+.flow .st b{display:block;font-size:22px;font-weight:800}
+.flow .st small{color:var(--mut);font-size:12px}
+.flow .arr{align-self:center;color:var(--mut);font-size:20px}
+.res{border-top:1px solid var(--line);padding-top:22px}
+.reshead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.reshead h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.reshead .sp{flex:1}
+.cov{display:grid;grid-template-columns:110px 1fr 80px;gap:8px 12px;align-items:center;font-size:13px}
+.mini{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e1e9e6;min-width:100px}
+.mini i{background:var(--c)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+@media(max-width:1100px){.cols2{grid-template-columns:1fr}}
+
+/* перевірка */
+.chead{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 20px 0 8px;flex-wrap:wrap;min-height:52px}
+.chead .sp{flex:1}
+nav.tabs{display:flex;gap:2px;overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:15px 12px 12px;border-bottom:3px solid transparent;font-weight:600;color:#4d625d;white-space:nowrap}
+nav.tabs button small{font-weight:500;color:var(--mut);margin-left:4px}
+nav.tabs button[aria-selected=true]{color:var(--g);border-bottom-color:var(--g)}
+.prog{display:flex;align-items:center;gap:10px;font-size:12px;color:#4d625d}
+.bar{width:140px;height:7px;background:#e1e9e6;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.warnbar{background:#fdf0d5;color:#6b4500;padding:7px 24px;font-size:12px;border-bottom:1px solid #f0d9a6}
+.empty{max-width:760px;margin:10vh auto;padding:0 24px;text-align:center}
+.empty h1{font-size:26px;font-weight:800;margin-bottom:8px}
+.empty p{color:#4d625d;margin-bottom:20px}
+.empty .drop{display:block;border:2px dashed #b9cbc4;border-radius:14px;background:#fff;padding:22px;cursor:pointer;margin-top:22px;color:var(--mut);font-size:13px}
+.empty .drop.over{border-color:var(--g);background:#eef8f3}
+.empty .drop b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+
+.review{display:grid;grid-template-columns:380px 1fr;min-height:calc(100vh - 52px)}
+@media(max-width:1100px){.review{grid-template-columns:1fr}.qside{position:static!important;height:auto!important}.qlist{max-height:40vh}}
+.qside{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:52px;height:calc(100vh - 52px)}
+.qtools{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.qtools .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.qtools input[type=search]{width:100%}
+.qtools select{flex:1;min-width:0}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 10px;font-size:12px}
+.chips button span{color:var(--mut);margin-left:3px}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips button[aria-pressed=true] span{color:#cfdcd8}
+label.tg{font-size:12px;color:#4d625d;display:flex;gap:6px;align-items:center}
+.qlist{overflow:auto;flex:1}
+.qitem{display:grid;grid-template-columns:10px 1fr auto;gap:2px 10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--soft);background:none;padding:10px 14px;font-size:13px;align-items:start}
+.qitem:hover{background:#f7faf9}
+.qitem[aria-current=true]{background:#e3f2ec;box-shadow:inset 3px 0 var(--g)}
+.qitem .dot{width:10px;height:10px;border-radius:50%;background:var(--c);margin-top:4px}
+.qitem.done .dot{background:#fff;border:2px solid var(--c)}
+.qitem .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qitem .t i{font-style:normal;color:var(--mut);font-weight:400;margin:0 4px}
+.qitem .s{grid-column:2;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qitem .n{font-size:12px;color:var(--mut);text-align:right}
+.qitem .d{grid-column:3;font-size:11px;font-weight:700;color:var(--c);text-align:right}
+.qempty{padding:30px;text-align:center;color:var(--mut)}
+.card{padding:22px 30px 60px;max-width:980px}
+.cmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#4d625d;font-size:13px;margin-bottom:8px}
+.card h1{font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin-bottom:16px}
+.card h1 .ne{color:var(--mut);font-weight:500;margin:0 8px}
+.cmp{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.cmp .r{display:grid;grid-template-columns:150px 1fr 150px;gap:12px;padding:10px 16px;border-bottom:1px solid var(--soft);align-items:center}
+.cmp .r:last-child{border-bottom:0}
+.cmp .r.key{background:#f7faf9}
+.cmp .src{color:var(--mut);font-size:13px}
+.cmp .src b{display:block;color:var(--ink);font-size:14px}
+.cmp .val{font-size:15px;font-weight:600;word-break:break-word}
+.cmp .val small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.cmp .r.none .val{color:#a9b8b4;font-weight:400;font-size:13px}
+.tagm{justify-self:end;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.tagm.e{background:#dcf3e4;color:#15803d}.tagm.l{background:#fde4e4;color:#c0262d}.tagm.both{background:#e3f2ec;color:#0b5c47}
+.tagm.x{background:#eef0f2;color:#475467}.tagm.g{background:#fff;color:var(--mut);border:1px dashed var(--line)}
+.sug{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px dashed #9fbfb4;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+@media(max-width:760px){.acts{grid-template-columns:1fr 1fr}}
+.act{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;text-align:left;display:grid;gap:2px;position:relative}
+.act b{font-size:14px;color:var(--c)}
+.act small{color:var(--mut);font-size:12px}
+.act kbd{position:absolute;top:10px;right:10px;color:var(--mut)}
+.act:hover{border-color:var(--c)}
+.act.sugg{border:2px dashed var(--c);padding:11px}
+.act[aria-pressed=true]{background:var(--c);border-color:var(--c)}
+.act[aria-pressed=true] b,.act[aria-pressed=true] small,.act[aria-pressed=true] kbd{color:#fff}
+.fixbox{display:flex;gap:8px;align-items:center;background:#fff7ec;border:1px solid #f0d2a6;border-radius:12px;padding:10px 14px;margin-bottom:10px;flex-wrap:wrap}
+.fixbox label{font-size:13px;color:#8a4a00;font-weight:600}
+.fixbox input{flex:1;min-width:220px;border:1px solid #e3c27a;border-radius:8px;padding:7px 10px;background:#fff}
+.navrow{display:flex;gap:8px;align-items:center;margin:4px 0 22px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.navrow .sp{flex:1}
+h2.sec{font-size:14px;margin:4px 0 8px}
+table.t{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+table.t th{background:#f3f6f5;text-align:left;font-weight:600;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:1}
+table.t td{padding:7px 10px;border-bottom:1px solid var(--soft);vertical-align:top}
+table.t td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.t td.mut{color:var(--mut)}
+table.t a{color:var(--g);font-weight:600;text-decoration:none}table.t a:hover{text-decoration:underline}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
+.tpage{padding:20px 24px 60px}
+.tpage .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.tpage .head h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin-right:8px}
+.tpage .head .sp{flex:1}
+.tpage .head .cnt{color:var(--mut);font-size:13px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:140px;border-top:4px solid var(--c,#b7c4c0)}
+.kpi b{display:block;font-size:22px;font-weight:800}
+.kpi small{color:var(--mut);font-size:12px}
+table.t tr.done td{color:var(--mut)}
+table.t tr.done td.b{text-decoration:line-through}
+table.t input.in{padding:4px 8px;width:100%;min-width:260px}
+table.t select.in{padding:3px 6px;font-size:12px}
+table.all td{max-width:220px;word-break:break-word}
+table.all td.hit{background:#e7f6ee}table.all td.near{background:#f1f9f5}table.all td.diff{background:#fff3e0}
+table.all tr td:first-child{box-shadow:inset 4px 0 var(--c,transparent)}
+.more{padding:12px;text-align:center}
+/* екран пароля */
+body.locked>aside,body.locked>.main{display:none}
+.lock{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg,#f4f7f6)}
+.lock form{background:#fff;border:1px solid #dfe7e4;border-radius:16px;padding:32px 34px;width:min(380px,90vw);box-shadow:0 10px 40px rgba(15,60,48,.08)}
+.lock h1{font-size:22px;margin:0 0 6px}.lock p{margin:0 0 18px;color:#5b6b67;font-size:14px}
+.lock input{width:100%;box-sizing:border-box;font:inherit;padding:11px 12px;border:1px solid #cfdad6;border-radius:10px;margin-bottom:12px}
+.lock .btn{width:100%}.lock .err{min-height:20px;margin-top:10px;color:#b42318;font-size:13px}
+</style>
+</head>
+<body class="locked">
+<div class="lock" id="lock" hidden>
+  <form id="lockForm" autocomplete="on">
+    <h1>🔒 Бренди еталонних аптек</h1>
+    <p>Введіть пароль. Браузер запам'ятає його на цьому комп'ютері.</p>
+    <input type="text" name="username" value="etalon-brands" autocomplete="username" hidden>
+    <input type="password" id="lockPw" autocomplete="current-password" placeholder="Пароль">
+    <button class="btn lg" id="lockBtn">Відкрити</button>
+    <div class="err" id="lockErr"></div>
+  </form>
+</div>
+<aside class="side">
+  <div class="brand">Бренди еталонних аптек<span data-c="main.title"></span></div>
+  <nav id="sideNav">
+    <button data-sec="build"><span class="num" id="nBuild">1</span><span><b>Формування таблиці</b><small id="sBuild">вигрузки з адмінки → зведена таблиця</small></span></button>
+    <button data-sec="check"><span class="num" id="nCheck">2</span><span><b>Перевірка</b><small id="sCheck">спершу сформуйте таблицю</small><div class="sbar" id="sBar" hidden><i id="sBarI"></i></div></span></button>
+  </nav>
+  <div class="sfoot">
+    <div class="file" id="fileName"></div>
+    <button id="bSaveDec">💾 Зберегти рішення у файл</button>
+    <label>📂 Відновити рішення з файлу<input type="file" accept=".json" hidden id="fDec"></label>
+    <button id="bHelp">⌨︎ Гарячі клавіші</button>
+    <button id="bLock">🔒 Заблокувати</button>
+  </div>
+</aside>
+
+<div class="main">
+<section id="secBuild">
+  <div class="page">
+    <h1>Формування зведеної таблиці</h1>
+    <p class="lead">Вивантажте з адмінки аптеки <span data-c="main.title"></span> та інших джерел, завантажте кожен файл у свою картку й натисніть «Сформувати таблицю». Інструмент з'єднає їх за «ID еталонної аптеки» і збере таблицю з полями з ТЗ. Файли не покидають браузер.</p>
+    <div class="howto">
+      <div class="panel"><h3>Як вивантажити</h3>
+        <ol>
+          <li>Адмінка → розділ <b>«Аптеки источников»</b>.</li>
+          <li>У фільтрі <b>«Источник»</b> оберіть джерело з картки нижче (наприклад, <code data-c="main.admin"></code> для <span data-c="main.title"></span>).</li>
+          <li>Статус: для <b><span data-c="main.title"></span> — тільки активні</b> (<code>Статус = true</code>); для інших джерел — <b>усі</b>, разом із закритими: закрита аптека теж показує бренд.</li>
+          <li>У налаштуваннях колонок експорту увімкніть колонки з таблиці праворуч і натисніть <b>«Экспорт»</b>.</li>
+          <li>Повторіть для кожного джерела — по файлу на кожну картку. Назви файлів не важливі.</li>
+        </ol></div>
+      <div class="panel"><h3>Колонки для експорту</h3>
+        <table class="cols"><thead><tr><th>Колонка в адмінці</th><th data-c="main.title"></th><th>Інші джерела</th></tr></thead><tbody id="colsTable"></tbody></table>
+        <p class="help" style="margin-top:8px">Порядок колонок не важливий. Зайві колонки не заважають.</p></div>
+    </div>
+    <label class="dropall" id="dAll"><span class="ic">📥</span><span><b>Перетягніть сюди всі вигрузки разом</b><span>інструмент сам розкладе їх по картках за колонкою «Источник» — або завантажуйте в кожну картку окремо</span></span>
+      <input type="file" accept=".xlsx,.xls,.csv" multiple hidden id="fAll"></label>
+    <div class="slots" id="slots"></div>
+    <div class="formbar"><div class="txt" id="formTxt"></div><button class="btn lg" id="bForm" disabled>Сформувати таблицю</button></div>
+    <div class="status help" id="status"></div>
+    <div class="res" id="buildRes" hidden></div>
+  </div>
+</section>
+
+<section id="secCheck" hidden>
+  <div class="empty" id="checkEmpty">
+    <h1>Таблицю ще не сформовано</h1>
+    <p>Сформуйте зведену таблицю в першому розділі — або завантажте вже готову (наприклад, скачану раніше чи зібрану вручну).</p>
+    <button class="btn lg" data-go="build">← До формування таблиці</button>
+    <label class="drop" id="dReady"><b>Завантажити готову зведену таблицю</b>Поля з ТЗ: ID аптеки джерела, Партнер, Назва з джерела, ID і бренд еталону, бренди інших джерел
+      <input type="file" accept=".xlsx,.xls,.csv" hidden id="fReady"></label>
+  </div>
+  <div id="checkApp" hidden>
+    <div class="chead">
+      <nav class="tabs" id="tabs">
+        <button data-tab="review">Розбіжності<small id="tcReview"></small></button>
+        <button data-tab="partners">Партнери<small id="tcPartners"></small></button>
+        <button data-tab="fixes">Виправлення еталону<small id="tcFixes"></small></button>
+        <button data-tab="all">Уся таблиця<small id="tcAll"></small></button>
+      </nav>
+      <span class="sp"></span>
+      <div class="prog"><div class="bar"><i id="progBar"></i></div><span id="progTxt"></span></div>
+      <button class="btn" id="bExport">Звіт Excel</button>
+    </div>
+    <div class="warnbar" id="warn" hidden></div>
+    <section id="vReview" class="review">
+      <aside class="qside">
+        <div class="qtools">
+          <input type="search" id="qSearch" placeholder="Пошук: назва, бренд, партнер, ID  ( / )">
+          <div class="chips" id="qChips"></div>
+          <div class="row"><select class="in" id="qPartner"></select><label class="tg"><input type="checkbox" id="qTodo"> лише неперевірені</label></div>
+        </div>
+        <div class="qlist" id="qList"></div>
+      </aside>
+      <main class="card" id="card"></main>
+    </section>
+    <section id="vPartners" class="tpage" hidden></section>
+    <section id="vFixes" class="tpage" hidden></section>
+    <section id="vAll" class="tpage" hidden></section>
+  </div>
+</section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="config.enc.js"></script>
+<script src="unlock.js"></script>
+</body>
+</html>
